@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.ashish.projectorip"
+    android:versionCode="5"
+    android:versionName="2.3">
+
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="31" />
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Granted over adb with: appops set com.ashish.projectorip GET_USAGE_STATS allow -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+
+    <!-- Android 11+ hides other apps unless asked for: lets the service find the launcher. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
+    <!-- No launcher screen on purpose: the projector's memory manager (HiRMS) force-stops any
+         app that has been on screen once it goes to the background, and a force-stop also
+         switches off its accessibility service. With no screen of its own, this app is never
+         a target.
+         It also clears out background apps whenever Netflix or YouTube opens, except those on
+         KillWhiteList in /vendor/etc/hi_lowram_config.xml (read-only). It checks the process name
+         against that list, so the app runs under one of the protected names. -->
+    <application
+        android:label="Projector IP badge"
+        android:icon="@drawable/icon"
+        android:process="com.android.webview">
+
+        <service
+            android:name=".BadgeService"
+            android:label="Projector IP badge"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/badge_service" />
+        </service>
+    </application>
+</manifest>
